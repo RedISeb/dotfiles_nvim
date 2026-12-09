@@ -105,6 +105,24 @@ Adapter: `codelldb` (wird über Mason installiert), angebunden über `rustaceanv
 - Über den Code-Lenses (`▶︎ Debug` über `main` oder Tests) lässt sich ebenfalls direkt debuggen.
 - Tests startest du im Debugger am einfachsten über neotest (Klick auf ▶ → Debug), siehe [testing.md](testing.md).
 
+### Lesbare Variablen (Rust-Formatter)
+
+Ohne Formatter zeigt LLDB Rust-Typen als Rohstruktur. Ein `Vec<i32>` erscheint dann z. B. als `buf → inner → ptr / cap / alloc` und `len`, statt als Liste der Elemente. Deshalb ist in [`lua/plugins/rust.lua`](../lua/plugins/rust.lua) `dap.load_rust_types = true` gesetzt. rustaceanvim lädt damit beim Debug-Start die Formatter, die mit dem Rust-Toolchain ausgeliefert werden (`$(rustc --print sysroot)/lib/rustlib/etc/lldb_lookup.py`). Danach sieht es ähnlich aus wie in Python:
+
+| Typ | Anzeige |
+|---|---|
+| `String`, `&str` | `"hallo"` |
+| `Vec<T>`, Slices, `VecDeque` | `size=3` mit den Elementen `[0]`, `[1]`, `[2]` zum Aufklappen |
+| `Option<T>` / `Result<T, E>` | `Some(42)`, `None`, `Ok(…)`, `Err(…)` |
+| `HashMap`, `BTreeMap`, `HashSet` | `size=n` mit Schlüssel/Wert-Paaren |
+| `Box`, `Rc`, `Arc`, `Cell`, `RefCell` | direkt der enthaltene Wert |
+
+Hinweise:
+- `rustc` muss im `PATH` von nvim sein (bei rustup Standard). Benutzt wird der Toolchain, der im Projektordner aktiv ist.
+- Greift die Formatierung nicht (weiterhin `buf`/`ptr`/`alloc`), ist meist eine alte Debug-Session schuld. nvim neu starten und erneut debuggen. Hilft das nicht, zeigt `:DapShowLog` bzw. die Debug-Konsole, ob `lldb_lookup.py` geladen wurde.
+- Eigene Structs werden ohnehin Feld für Feld angezeigt. Nur die Standardbibliothek braucht die Formatter.
+- In `<leader>de` und in Watches funktionieren Feldzugriffe und Indizes wie `s.field` oder `v[0]`. Methodenaufrufe wie `v.len()` gehen im Debugger anders als in Python meist nicht, weil LLDB keinen Rust-Code ausführen kann.
+
 ## Eigene Launch-Konfigurationen
 
 `nvim-dap` liest automatisch eine `.vscode/launch.json` im Projekt-Root ein. Die Konfigurationen tauchen dann in der Auswahl bei `<leader>dc` auf, z. B. für ein Python-Modul:
