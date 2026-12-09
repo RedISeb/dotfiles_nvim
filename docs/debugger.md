@@ -103,6 +103,7 @@ Adapter: `codelldb` (wird über Mason installiert), angebunden über `rustaceanv
 
 - Alternativ kannst du `:RustLsp debuggables` oder `:RustLsp debug` (Target unter dem Cursor) direkt aufrufen.
 - Über den Code-Lenses (`▶︎ Debug` über `main` oder Tests) lässt sich ebenfalls direkt debuggen.
+- Tests startest du im Debugger am einfachsten über neotest (Klick auf ▶ → Debug), siehe [testing.md](testing.md).
 
 ## Eigene Launch-Konfigurationen
 
