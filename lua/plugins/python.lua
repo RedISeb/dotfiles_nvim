@@ -11,6 +11,7 @@ return {
       servers = {
         basedpyright = { enabled = false },
         ty = {},
+        pylsp = { enabled = false },
       },
     },
   },
